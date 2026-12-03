@@ -5,4 +5,5 @@ venv/
 .env
 runs/
 *.mp4
+!assets/demos/*.mp4
 .DS_Store
