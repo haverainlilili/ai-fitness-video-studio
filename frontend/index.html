@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 运动视频教练 · 视觉重构与科幻 HUD 指导系统</title>
+  <link rel="stylesheet" href="/static/style.css?v=v5dir1" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">AI</div>
+      <div>
+        <h1>AI 运动视频教练 <span class="badge-beta">DEMO v0.1</span></h1>
+        <p class="subtitle">保姿动作锁定 · 多模态美图重构 · 全息生物力学指导 · 下游视频生成底座</p>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="v3real" id="tabBtnV3Real">V5 动态机位导演版 (动作/场景锁+自由运镜)</button>
+      <button class="tab-btn" data-tab="v2dual" id="tabBtnV2Dual">2分钟全片双模式 (集锦+特写指导)</button>
+      <button class="tab-btn" data-tab="h3demo" id="tabBtnH3Demo">MiniMax-H3 实测视频</button>
+      <button class="tab-btn" data-tab="showcase" id="tabBtnShowcase">效果演示（3阶段对比）</button>
+      <button class="tab-btn" data-tab="studio" id="tabBtnStudio">互动工作台（上传体验）</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <span class="mode-pill" id="apiModePill">本地演示模式</span>
+      <button class="btn btn-ghost" id="btnOpenSettings">API 设置</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ==================== VIEW -1: V3 HYPER-REALISTIC OUTDOOR COURT ==================== -->
+    <section id="viewV3Real" class="view-panel active">
+      <div class="showcase-header glass-card">
+        <div>
+          <span class="eyebrow">V5 NORMALIZED DIRECTOR ENGINE // 真实动作与户外夜场强锁 · 自由机位/运镜变换 + 3秒特写纠错</span>
+          <h2>人物动作 &amp; 夜场布局 1:1 锁定：机位运镜自由升级 + 3.0s 特写中文指导</h2>
+          <p class="muted">
+            严格锁定户外社区夜场实景与人物整体动作（零后仰漂移、零室内 NBA 幻觉、功能一全空心入网），通过移除宽景首帧硬锁 (`T3`) 全面释放机位仰拍、3/4 跟拍环绕与推镜特写自由度；底部提供 6 层正交导演调参编译器与逻辑归因排障矩阵。
+          </p>
+        </div>
+        <div class="h3-header-actions">
+          <span class="chip chip-cyan" id="v3ReadyChip">检测 V5 资产中...</span>
+          <button class="btn btn-sm btn-ghost" id="btnRefreshV3Demo">刷新 V5 资产</button>
+        </div>
+      </div>
+
+      <div id="v3PendingBanner" class="glass-card h3-pending-banner hidden">
+        <strong>V3 真实感实拍版资产正在生成中</strong>
+        <p class="muted">后台正在进行真实场边机位重构、MiniMax-H3 视频生成与 3.0s 中文分析卡片合成，完成后点击「刷新 V3 资产」即可加载。</p>
+      </div>
+
+      <!-- Top: 2-Minute Full Original Session + 6-Event Timeline -->
+      <div class="glass-card h3-section-card" id="v3TimelineSection">
+        <div class="panel-title-row v2-row-wrap">
+          <div>
+            <span class="eyebrow">01 · FULL SESSION &amp; 6-EVENT AI TIMELINE</span>
+            <h3>2 分钟实拍原片 + 6 事件交互时间轴（3 真实高光 + 3 错误特写）</h3>
+          </div>
+          <div class="v2-legend">
+            <span class="v2-legend-item hl">🌟 真实高光 (3)</span>
+            <span class="v2-legend-item coach">🎯 3秒错误特写 (3)</span>
+            <span class="chip chip-cyan" id="v3SessionDurationChip">总时长 120s</span>
+          </div>
+        </div>
+
+        <div class="v2-full-video-wrap">
+          <video id="v3FullSessionVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="v2-timeline-box">
+          <div class="v2-timeline-bar" id="v3TimelineTrack">
+            <div class="v2-timeline-progress" id="v3TimelineProgress"></div>
+          </div>
+          <div class="v2-timeline-scale">
+            <span>0:00</span>
+            <span>0:30</span>
+            <span>1:00</span>
+            <span>1:30</span>
+            <span id="v3TimelineEndLabel">2:00</span>
+          </div>
+          <div class="v2-event-pills" id="v3EventPills"></div>
+        </div>
+      </div>
+
+      <!-- Feature 1: Realistic Highlight Reel -->
+      <div class="glass-card h3-section-card" id="v3HighlightSection">
+        <div class="panel-title-row v2-row-wrap">
+          <div>
+            <span class="eyebrow">02 · FEATURE 1 · REALISTIC SIDE-COURT HIGHLIGHT REEL</span>
+            <h3>功能一：真实感「精彩集锦大片」（只美化与优化机位，100% 保留户外夜场实景）</h3>
+          </div>
+          <div class="h3-header-actions">
+            <span class="chip chip-cyan" id="v3HighlightNowPlaying">当前播放：真实感完整集锦 (v3_highlight_reel.mp4)</span>
+            <button class="btn btn-sm btn-ghost hidden" id="btnV3ResetHighlightReel">返回完整集锦</button>
+          </div>
+        </div>
+
+        <div class="v2-main-player-wrap">
+          <video id="v3HighlightReelVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="v2-highlight-grid" id="v3HighlightCards"></div>
+      </div>
+
+      <!-- Feature 2: 3s Close-up Error Analysis with Burned-in Chinese Overlay + Before/After Comparison -->
+      <div class="glass-card h3-section-card" id="v3CoachingSection">
+        <div class="panel-title-row v2-row-wrap">
+          <div>
+            <span class="eyebrow">03 · FEATURE 2 · BEFORE VS AFTER COMPARISON &amp; 3.0s CLOSE-UP ERROR ANALYSIS</span>
+            <h3>功能二：真实感「原片 vs 3 秒特写中文指导」对比与动作纠错</h3>
+          </div>
+          <div class="h3-header-actions">
+            <span class="chip chip-warn" id="v3CoachingNowPlaying">当前对比：完整 3 错误原片 vs 3秒特写指导</span>
+            <button class="btn btn-sm btn-ghost hidden" id="btnV3ResetCoachingReel">返回完整对比</button>
+          </div>
+        </div>
+
+        <div class="v3-compare-controls">
+          <div class="v3-compare-seg-pills" id="v3CoachSegPills">
+            <button type="button" class="btn btn-sm btn-cyan v3-seg-btn active" data-seg="all">完整 3 错误对比</button>
+            <button type="button" class="btn btn-sm btn-ghost v3-seg-btn" data-seg="coach_01">错误点 01</button>
+            <button type="button" class="btn btn-sm btn-ghost v3-seg-btn" data-seg="coach_02">错误点 02</button>
+            <button type="button" class="btn btn-sm btn-ghost v3-seg-btn" data-seg="coach_03">错误点 03</button>
+          </div>
+
+          <div class="h3-sync-toolbar v3-sync-toolbar-inline">
+            <button class="btn btn-sm btn-amber" id="btnV3CoachSyncPlay">▶ 同步对比播放</button>
+            <button class="btn btn-sm btn-ghost" id="btnV3CoachSyncReset">⟲ 重置</button>
+            <label class="h3-ctrl-item">
+              <span>倍速</span>
+              <select id="v3CoachSyncRate">
+                <option value="0.5">0.5x 慢动作</option>
+                <option value="1" selected>1.0x 原速</option>
+              </select>
+            </label>
+            <div class="h3-scrubber-wrap">
+              <span id="v3CoachTimeCurrent" class="h3-time-readout">0.00s</span>
+              <input type="range" id="v3CoachSyncScrubber" min="0" max="16.54" step="0.04" value="0" />
+              <span id="v3CoachTimeDuration" class="h3-time-readout">16.54s</span>
+            </div>
+            <button class="btn btn-sm btn-ghost" id="btnV3CoachToggleMerged">切换合成对比成片</button>
+          </div>
+        </div>
+
+        <div class="v3-coach-dual-grid" id="v3CoachDualGrid">
+          <div class="h3-video-card">
+            <div class="h3-video-head">
+              <span class="h3-video-title">Before · 原片对应实拍</span>
+              <span class="h3-video-badge source" id="v3CoachSrcBadge">原片实拍片段</span>
+            </div>
+            <video id="v3CoachSrcVideo" controls playsinline muted preload="metadata"></video>
+            <div class="h3-video-foot">未加工的远景实拍原片片段，时间轴与右侧 3 秒特写指导逐帧对齐。</div>
+          </div>
+
+          <div class="h3-video-card highlight">
+            <div class="h3-video-head">
+              <span class="h3-video-title">After · V5 动态机位 + 3 秒特写指导</span>
+              <span class="h3-video-badge">动作强锁 + 机位升级 + 3.0s 特写</span>
+            </div>
+            <video id="v3CoachingBreakdownVideo" controls playsinline preload="metadata"></video>
+            <div class="h3-video-foot">人物整体动作与户外夜场 1:1 锁定，机位切换为 3/4 或低机位长焦跟拍，并在最高点呈现 3.0s 中文纠错与配音。</div>
+          </div>
+        </div>
+
+        <div class="v2-main-player-wrap hidden" id="v3CoachMergedWrap">
+          <video id="v3CoachMergedVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="v2-coaching-list" id="v3CoachingCards"></div>
+      </div>
+
+      <!-- V3 Storyboards Strip -->
+      <div class="glass-card h3-section-card hidden" id="v3StoryboardsCard">
+        <div class="panel-title-row">
+          <div>
+            <span class="eyebrow">V3 TEMPORAL CONSISTENCY // 6帧时序抽帧检查</span>
+            <h3>V3 真实感集锦与 3 秒特写镜头 Storyboard 看板</h3>
+          </div>
+        </div>
+        <div class="h3-storyboard-grid" id="v3StoryboardGrid"></div>
+      </div>
+
+      <!-- V5 Normalized Director Compiler & 6-Layer Causal Attribution -->
+      <div class="glass-card h3-section-card" id="v5DirectorSection">
+        <div class="panel-title-row v2-row-wrap">
+          <div>
+            <span class="eyebrow">04 · NORMALIZED DIRECTOR SYSTEM &amp; ATTRIBUTION // 规范化导演调参 &amp; 逻辑归因矩阵</span>
+            <h3>告别重写整段提示词：6 层正交导演参数编译器 &amp; 单变量逻辑归因排障</h3>
+          </div>
+          <div class="h3-header-actions">
+            <span class="chip chip-cyan" id="v5DirectorStatusChip">6 层正交参数就绪</span>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnV5ResetShotSlot">恢复当前镜头推荐预设</button>
+          </div>
+        </div>
+
+        <div class="v5-director-grid">
+          <div class="v5-compiler-panel">
+            <div class="v5-slot-form">
+              <label class="v5-slot-field">
+                <span>目标镜头 (Shot ID)</span>
+                <select id="v5ShotSelect"></select>
+              </label>
+              <label class="v5-slot-field">
+                <span>Layer 1 · 条件拓扑 (决定机位自由度 vs 动作锁)</span>
+                <select id="v5TopologySelect"></select>
+              </label>
+              <label class="v5-slot-field">
+                <span>Layer 2A · 机位角度 (Camera Angle)</span>
+                <select id="v5AngleSelect"></select>
+              </label>
+              <label class="v5-slot-field">
+                <span>Layer 2B · 镜头运动 (Camera Motion)</span>
+                <select id="v5MotionSelect"></select>
+              </label>
+              <label class="v5-slot-field">
+                <span>Layer 4A · 电影光学质感 (Lens &amp; Grade)</span>
+                <select id="v5LensSelect"></select>
+              </label>
+              <label class="v5-slot-field">
+                <span>Layer 3 · 篮球物理边界 (Ball Physics)</span>
+                <select id="v5BallSelect"></select>
+              </label>
+            </div>
+
+            <div class="v5-topology-note" id="v5TopologyNote"></div>
+
+            <div class="v5-compiled-box">
+              <div class="v5-compiled-head">
+                <strong>自动编译 MiniMax-H3 结构化 Prompt（正交拼装 · 零手工改词）</strong>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnV5CopyPayload">复制 Payload JSON</button>
+              </div>
+              <pre id="v5CompiledPromptPre" class="v5-code-pre"></pre>
+              <details class="v5-payload-details">
+                <summary>展开完整 `/v1/videos` 请求 JSON（含 conditions 拓扑）</summary>
+                <pre id="v5CompiledPayloadPre" class="v5-code-pre"></pre>
+              </details>
+            </div>
+          </div>
+
+          <div class="v5-attribution-panel">
+            <div class="v5-attr-head">
+              <strong>6 层失败归因决策树（点击症状查看因果层与最小单变量修复）</strong>
+            </div>
+            <div class="v5-symptom-tabs" id="v5SymptomTabs"></div>
+            <div class="v5-attr-card" id="v5AttrDetailCard"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 0: V2 2-MINUTE DUAL MODE ==================== -->
+    <section id="viewV2Dual" class="view-panel">
+      <div class="showcase-header glass-card">
+        <div>
+          <span class="eyebrow">V2 DUAL-MODE PIPELINE // 2分钟完整训练视频 AI 双模式重构</span>
+          <h2>AI 事件挖掘 × 自动剪辑「电影级精彩集锦」× 问题动作「特写推镜科幻 HUD 指导」</h2>
+          <p class="muted">
+            基于 120 秒真实业余篮球个人训练全片，AI 自动识别 3 个高光进球与 2 个典型生物力学问题：高光片段彻底打破原机位限制重构多角度电影大片；问题片段采用英雄机位起势推镜至局部关节特写叠加全息 HUD 指导。
+          </p>
+        </div>
+        <div class="h3-header-actions">
+          <span class="chip chip-cyan" id="v2ReadyChip">检测 V2 资产中...</span>
+          <button class="btn btn-sm btn-ghost" id="btnRefreshV2Demo">刷新 V2 资产</button>
+        </div>
+      </div>
+
+      <div id="v2PendingBanner" class="glass-card h3-pending-banner hidden">
+        <strong>V2 2 分钟全片双模式资产正在生成中</strong>
+        <p class="muted">后台正在进行长视频事件挖掘、关键帧重绘与 MiniMax-H3 批量推理，完成后点击「刷新 V2 资产」即可加载完整双模式成片。</p>
+      </div>
+
+      <!-- Top: 2-Minute Full Original Session + Interactive AI Event Timeline -->
+      <div class="glass-card h3-section-card" id="v2TimelineSection">
+        <div class="panel-title-row v2-row-wrap">
+          <div>
+            <span class="eyebrow">01 · FULL SESSION &amp; AI EVENT MINING</span>
+            <h3>2 分钟个人实拍原片 + AI 事件挖掘时间轴</h3>
+          </div>
+          <div class="v2-legend">
+            <span class="v2-legend-item hl">🌟 精彩镜头 (3)</span>
+            <span class="v2-legend-item coach">🎯 问题特写 (2)</span>
+            <span class="chip chip-cyan" id="v2SessionDurationChip">总时长 120s</span>
+          </div>
+        </div>
+
+        <div class="v2-full-video-wrap">
+          <video id="v2FullSessionVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="v2-timeline-box">
+          <div class="v2-timeline-bar" id="v2TimelineTrack">
+            <div class="v2-timeline-progress" id="v2TimelineProgress"></div>
+          </div>
+          <div class="v2-timeline-scale">
+            <span>0:00</span>
+            <span>0:30</span>
+            <span>1:00</span>
+            <span>1:30</span>
+            <span id="v2TimelineEndLabel">2:00</span>
+          </div>
+          <div class="v2-event-pills" id="v2EventPills"></div>
+        </div>
+      </div>
+
+      <!-- Feature 1: Auto-Edited Highlight Reel -->
+      <div class="glass-card h3-section-card" id="v2HighlightSection">
+        <div class="panel-title-row v2-row-wrap">
+          <div>
+            <span class="eyebrow">02 · FEATURE 1 · CINEMATIC HIGHLIGHT REEL</span>
+            <h3>功能一：自动剪辑「精彩集锦大片」（不锁原机位，动作锁定重构）</h3>
+          </div>
+          <div class="h3-header-actions">
+            <span class="chip chip-cyan" id="v2HighlightNowPlaying">当前播放：完整集锦混剪 (highlight_reel.mp4)</span>
+            <button class="btn btn-sm btn-ghost hidden" id="btnV2ResetHighlightReel">返回完整集锦</button>
+          </div>
+        </div>
+
+        <div class="v2-main-player-wrap">
+          <video id="v2HighlightReelVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="v2-highlight-grid" id="v2HighlightCards"></div>
+      </div>
+
+      <!-- Feature 2: Coaching Close-Up Push-In + Sci-Fi HUD Breakdown -->
+      <div class="glass-card h3-section-card" id="v2CoachingSection">
+        <div class="panel-title-row v2-row-wrap">
+          <div>
+            <span class="eyebrow">03 · FEATURE 2 · CLOSE-UP COACHING BREAKDOWN</span>
+            <h3>功能二：问题动作「特写推镜 + 科幻 HUD 指导」（上肢出手 &amp; 下肢起跳）</h3>
+          </div>
+          <div class="h3-header-actions">
+            <span class="chip chip-warn" id="v2CoachingNowPlaying">当前播放：完整特写指导串烧 (coaching_breakdown.mp4)</span>
+            <button class="btn btn-sm btn-ghost hidden" id="btnV2ResetCoachingReel">返回完整串烧</button>
+          </div>
+        </div>
+
+        <div class="v2-main-player-wrap">
+          <video id="v2CoachingBreakdownVideo" controls playsinline preload="metadata"></video>
+        </div>
+
+        <div class="v2-coaching-list" id="v2CoachingCards"></div>
+      </div>
+
+      <!-- Optional V2 Storyboards Strip -->
+      <div class="glass-card h3-section-card hidden" id="v2StoryboardsCard">
+        <div class="panel-title-row">
+          <div>
+            <span class="eyebrow">V2 TEMPORAL CONSISTENCY // 镜头时序抽帧检查</span>
+            <h3>V2 集锦与特写镜头 Storyboard 抽帧看板</h3>
+          </div>
+        </div>
+        <div class="h3-storyboard-grid" id="v2StoryboardGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: 3-STAGE SHOWCASE ==================== -->
+    <section id="viewShowcase" class="view-panel">
+      <div class="showcase-header glass-card">
+        <div>
+          <span class="eyebrow">PIPELINE SHOWCASE // 关键帧视觉验证</span>
+          <h2>同一人物、同一骨骼动作，从「手机原片」升级为「大片级科幻教练指导」</h2>
+          <p class="muted">
+            拖动中间对比滑块，自由切换左右图层，验证保姿美图一致性（Stage 1 → Stage 2）与科幻指导特效（Stage 3 / 矢量中文 HUD）。
+          </p>
+        </div>
+        <div class="compare-selectors">
+          <label class="select-group">
+            <span>左侧图层 (Before)</span>
+            <select id="leftLayerSelect">
+              <option value="stage1" selected>Stage 1 · 手机原片帧</option>
+              <option value="stage2">Stage 2 · 保姿美图重构</option>
+              <option value="stage3_ai">Stage 3 · 科幻特效 (AI生图版)</option>
+              <option value="stage3_hud">Stage 3+ · 矢量科幻 HUD (中文版)</option>
+            </select>
+          </label>
+          <span class="vs-chip">VS</span>
+          <label class="select-group">
+            <span>右侧图层 (After)</span>
+            <select id="rightLayerSelect">
+              <option value="stage1">Stage 1 · 手机原片帧</option>
+              <option value="stage2">Stage 2 · 保姿美图重构</option>
+              <option value="stage3_ai">Stage 3 · 科幻特效 (AI生图版)</option>
+              <option value="stage3_hud" selected>Stage 3+ · 矢量科幻 HUD (中文版)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Before / After Split Slider -->
+      <div class="compare-stage glass-card" id="compareStage">
+        <div class="compare-viewport" id="compareViewport">
+          <!-- Right (Base) Layer -->
+          <div class="compare-layer compare-right" id="compareRightLayer">
+            <img id="rightLayerImg" alt="After layer" />
+            <canvas id="rightHudCanvas" class="hud-overlay-canvas"></canvas>
+            <span class="layer-tag layer-tag-right" id="rightLayerTag">Stage 3+ · 矢量科幻 HUD</span>
+          </div>
+
+          <!-- Left (Clipped) Layer -->
+          <div class="compare-layer compare-left" id="compareLeftLayer">
+            <img id="leftLayerImg" alt="Before layer" />
+            <canvas id="leftHudCanvas" class="hud-overlay-canvas"></canvas>
+            <span class="layer-tag layer-tag-left" id="leftLayerTag">Stage 1 · 手机原片帧</span>
+          </div>
+
+          <!-- Divider Handle -->
+          <div class="compare-divider" id="compareDivider" style="left: 50%;">
+            <div class="compare-handle" title="左右拖动对比">
+              <span>◀ ▶</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3-Stage Cards + Downstream Video Prompt Preview -->
+      <div class="pipeline-grid">
+        <article class="pipe-card glass-card">
+          <div class="pipe-step">STAGE 01 · 原片抽帧</div>
+          <h3>保留真实运动上下文</h3>
+          <p>上传手机竖/横屏运动视频，自动定位发力峰值与易错帧（如起跳最高点、出手瞬间），提取原始生物力学姿态作为锁定锚点。</p>
+          <div class="pipe-meta">锁定目标：五官 · 球衣 #7 · 关节角度</div>
+        </article>
+
+        <article class="pipe-card glass-card">
+          <div class="pipe-step">STAGE 02 · 保姿美图重构</div>
+          <h3>人物不变，氛围变帅</h3>
+          <p>通过图像编辑与姿态约束提示词，将普通社区球馆替换为耐克商业级暗场聚光灯舞台，强化青金轮廓光，骨骼角度零漂移。</p>
+          <div class="pipe-meta">产出资产：纯净美图帧（可直接喂给 I2V/V2V）</div>
+        </article>
+
+        <article class="pipe-card glass-card">
+          <div class="pipe-step">STAGE 03 · 科幻指导特效</div>
+          <h3>视觉大模型 + 矢量全息 HUD</h3>
+          <p>在需要纠正的关键帧上（如肘角 108°→90°），叠加能量骨骼、量角器与抛物线轨迹，并支持可拖拽校准与高清导出。</p>
+          <div class="pipe-meta">支持 AI 生图特效 &amp; 实时矢量中文标注</div>
+        </article>
+
+        <article class="pipe-card glass-card">
+          <div class="pipe-step">STAGE 04 · 视频生成衔接</div>
+          <h3>首尾帧 / 慢动作子弹时间</h3>
+          <p>导出「纯净美图帧」与「科幻指导帧」作为可灵 / 即梦 / Seedance / Wan 首尾帧参考，配合动作连续性 Prompt 一键生成成片。</p>
+          <div class="pipe-meta">
+            <button class="btn btn-sm btn-cyan" id="btnJumpToStudio">进入工作台体验 →</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="showcase-json-row glass-card">
+        <div class="json-col">
+          <div class="panel-title-row">
+            <h3>多模态 VLM 诊断输出示例</h3>
+            <span class="chip chip-warn" id="showcaseScoreChip">动作评分 83 / 100</span>
+          </div>
+          <p id="showcaseSummary" class="diagnosis-summary"></p>
+          <div id="showcaseCalloutList" class="callout-mini-list"></div>
+        </div>
+        <div class="json-col">
+          <div class="panel-title-row">
+            <h3>下游视频生成 Prompt（可灵 / 即梦 / Runway）</h3>
+            <button class="btn btn-sm btn-ghost" id="btnCopyShowcasePrompt">复制 Prompt</button>
+          </div>
+          <pre id="showcaseVideoPrompt" class="code-box"></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: INTERACTIVE STUDIO ==================== -->
+    <section id="viewStudio" class="view-panel">
+      <div class="studio-layout">
+        <!-- Left Sidebar: Input & Pipeline Controls -->
+        <aside class="studio-sidebar glass-card">
+          <div class="sidebar-section">
+            <div class="section-head">
+              <span class="step-num">01</span>
+              <h3>导入运动视频或图片</h3>
+            </div>
+            <div class="upload-dropzone" id="uploadDropzone">
+              <input type="file" id="mediaInput" accept="video/*,image/*" hidden />
+              <div class="drop-icon">🎬</div>
+              <p class="drop-title">点击或拖拽上传视频 / 截图</p>
+              <p class="drop-sub">支持 MP4 / MOV / WebM（自动抽关键帧）或 PNG / JPG</p>
+            </div>
+            <button class="btn btn-secondary btn-full" id="btnLoadSample">
+              ⚡ 加载演示篮球跳投样本
+            </button>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="section-head">
+              <span class="step-num">02</span>
+              <h3>AI 诊断 &amp; 保姿美图重构</h3>
+            </div>
+
+            <label class="field-label">
+              <span>运动项目提示（可选）</span>
+              <input type="text" id="sportHintInput" placeholder="如：篮球跳投 / 网球发球 / 深蹲" />
+            </label>
+
+            <button class="btn btn-cyan btn-full" id="btnAnalyze">
+              ① AI 动作诊断（识别关节点与问题）
+            </button>
+
+            <div class="style-picker">
+              <span class="field-label-text">美图重构风格（严格保留姿态）</span>
+              <div id="styleOptionGrid" class="style-grid"></div>
+            </div>
+
+            <button class="btn btn-amber btn-full" id="btnReconstruct">
+              ② 保姿美图重构（生成 Stage 2）
+            </button>
+          </div>
+
+          <div class="sidebar-section">
+            <div class="section-head">
+              <span class="step-num">03</span>
+              <h3>科幻特效 HUD 图层控制</h3>
+            </div>
+            <div class="toggle-list">
+              <label class="toggle-item">
+                <input type="checkbox" id="chkShowBaseReconstructed" checked />
+                <span>优先显示美图重构底图（Stage 2）</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkHudSkeleton" checked />
+                <span>全息骨骼连线 &amp; 关节靶标</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkHudProtractor" checked />
+                <span>异常角度量角器（108° → 90°）</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkHudTrajectory" checked />
+                <span>最优抛物线 vs 当前弹道</span>
+              </label>
+              <label class="toggle-item">
+                <input type="checkbox" id="chkHudCallouts" checked />
+                <span>中文指导悬浮面板</span>
+              </label>
+            </div>
+            <p class="hint-text">提示：可直接在右侧画布上<strong>拖动青色关节点</strong>，实时对齐任意自定义照片并重算肘角。</p>
+          </div>
+        </aside>
+
+        <!-- Center Stage: Keyframes + Interactive Canvas -->
+        <section class="studio-stage">
+          <!-- Keyframe strip (visible when video frames are loaded) -->
+          <div class="keyframe-strip glass-card hidden" id="keyframeStrip">
+            <div class="strip-header">
+              <span>关键帧序列（点击切换 · 可标记「需教练指导」）</span>
+              <span id="videoDurationLabel" class="muted"></span>
+            </div>
+            <div class="keyframe-list" id="keyframeList"></div>
+          </div>
+
+          <!-- Canvas Container -->
+          <div class="canvas-card glass-card">
+            <div class="canvas-toolbar">
+              <div class="canvas-status">
+                <span class="status-dot"></span>
+                <span id="studioStatusText">就绪：点击「加载演示篮球跳投样本」或上传本地视频/图片</span>
+              </div>
+              <div class="export-group">
+                <button class="btn btn-sm btn-cyan" id="btnExportHudPng">导出科幻指导帧 (PNG)</button>
+                <button class="btn btn-sm btn-ghost" id="btnExportCleanPng">导出纯净美图帧 (PNG)</button>
+                <button class="btn btn-sm btn-ghost" id="btnCopyVideoBundle">复制视频生成 Prompt (JSON)</button>
+              </div>
+            </div>
+
+            <div class="studio-canvas-wrap" id="studioCanvasWrap">
+              <canvas id="studioCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Coaching Diagnosis Panel -->
+          <div class="diagnosis-panel glass-card" id="studioDiagnosisPanel">
+            <div class="panel-title-row">
+              <div>
+                <span class="eyebrow">BIOMECHANICS TELEMETRY</span>
+                <h3 id="diagSportTitle">等待分析关键帧...</h3>
+              </div>
+              <span class="chip chip-cyan" id="diagScoreBadge">-- / 100</span>
+            </div>
+            <p id="diagSummaryText" class="diagnosis-summary">导入图片或视频关键帧后，点击「AI 动作诊断」即可生成关节点坐标、生物力学评分与科幻教练建议。</p>
+            <div id="diagCalloutsContainer" class="diag-cards-grid"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: MINIMAX-H3 REAL VIDEO DEMO ==================== -->
+    <section id="viewH3Demo" class="view-panel">
+      <div class="showcase-header glass-card">
+        <div>
+          <span class="eyebrow">MINIMAX-H3 REAL VIDEO BENCHMARK // 真实网络视频端到端实测</span>
+          <h2>从「真实街头夜场跳投原片」到「MiniMax-H3 多模态 AI 教练成片」</h2>
+          <p class="muted">
+            基于真实 Bilibili 业余篮球跳投短视频（5.0s 片段），串联 VLM 生物力学诊断、Stage 2 保姿美图重构、Stage 3 全息 HUD 特效与 MiniMax-H3（Ref2VA V2V / FL2VA 首尾帧）音画同出视频生成。
+          </p>
+        </div>
+        <div class="h3-header-actions">
+          <span class="chip chip-cyan" id="h3ReadyChip">检测资产中...</span>
+          <button class="btn btn-sm btn-ghost" id="btnRefreshH3Demo">刷新实测资产</button>
+        </div>
+      </div>
+
+      <div id="h3PendingBanner" class="glass-card h3-pending-banner hidden">
+        <strong>实测视频资产尚未就绪</strong>
+        <p class="muted">MiniMax-H3 推理或资产同步仍在后台运行，完成后点击右上角「刷新实测资产」即可立即加载。</p>
+      </div>
+
+      <!-- Side-by-side Comparison Video -->
+      <div class="glass-card h3-section-card" id="h3ComparisonCard">
+        <div class="panel-title-row">
+          <div>
+            <span class="eyebrow">BEFORE / AFTER SIDE-BY-SIDE</span>
+            <h3>左右同屏对比视频（原片 vs MiniMax-H3 AI 教练成片）</h3>
+          </div>
+          <span class="chip chip-warn">含 H3 生成声场与中文教练配音</span>
+        </div>
+        <div class="h3-comparison-wrap">
+          <video id="h3ComparisonVideo" controls playsinline preload="metadata" loop></video>
+        </div>
+      </div>
+
+      <!-- Synchronized Multi-Player Before vs After -->
+      <div class="glass-card h3-section-card" id="h3SyncCard">
+        <div class="panel-title-row h3-sync-toolbar">
+          <div>
+            <span class="eyebrow">SYNCHRONIZED COMPARISON // 多路同步播放对比</span>
+            <h3>原片 vs Ref2VA V2V vs FL2VA 首尾帧（同步时间轴）</h3>
+          </div>
+          <div class="h3-sync-controls">
+            <button class="btn btn-sm btn-cyan" id="btnH3SyncPlay">▶ 同步播放</button>
+            <button class="btn btn-sm btn-ghost" id="btnH3SyncReset">↺ 归零同步</button>
+            <select id="h3PlaybackRate" class="h3-rate-select" title="播放倍速">
+              <option value="0.5">0.5x 慢放看动作</option>
+              <option value="1" selected>1.0x 原速</option>
+            </select>
+            <select id="h3AudioSourceSelect" class="h3-rate-select" title="选择音频输出源">
+              <option value="h3_ref2va_v2v" selected>音频: Ref2VA V2V</option>
+              <option value="h3_fl2va_keyframe">音频: FL2VA 首尾帧</option>
+              <option value="h3_ref2va_hybrid">音频: Hybrid</option>
+              <option value="source_clip">音频: 原片</option>
+              <option value="muted">全部静音</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="h3-scrubber-row">
+          <span class="h3-time-label" id="h3TimeCurrent">0.00s</span>
+          <input type="range" id="h3SyncScrubber" min="0" max="5" step="0.02" value="0" />
+          <span class="h3-time-label" id="h3TimeDuration">5.00s</span>
+        </div>
+
+        <div class="h3-sync-grid" id="h3SyncGrid"></div>
+      </div>
+
+      <!-- 3-Stage Intermediate Keyframes -->
+      <div class="glass-card h3-section-card" id="h3KeyframesCard">
+        <div class="panel-title-row">
+          <div>
+            <span class="eyebrow">3-STAGE INTERMEDIATE KEYFRAMES // 关键帧演进链</span>
+            <h3>原片峰值帧 → Stage 2 保姿美图 → Stage 3 科幻特效 HUD</h3>
+          </div>
+          <span class="chip chip-cyan">1280×720 · 严格保姿锚点</span>
+        </div>
+        <div class="h3-stages-grid" id="h3StagesGrid"></div>
+        <div class="h3-extra-keyframes hidden" id="h3ExtraKeyframes"></div>
+      </div>
+
+      <!-- Storyboard Strip (if available) -->
+      <div class="glass-card h3-section-card hidden" id="h3StoryboardsCard">
+        <div class="panel-title-row">
+          <div>
+            <span class="eyebrow">TEMPORAL CONSISTENCY // 6帧时序抽帧检查</span>
+            <h3>生成视频时序连贯性抽帧看板（Storyboard）</h3>
+          </div>
+        </div>
+        <div class="h3-storyboard-grid" id="h3StoryboardGrid"></div>
+      </div>
+
+      <!-- Real VLM Biomechanics Diagnosis Breakdown -->
+      <div class="glass-card diagnosis-panel" id="h3DiagnosisPanel">
+        <div class="panel-title-row">
+          <div>
+            <span class="eyebrow">REAL VLM BIOMECHANICS DIAGNOSIS // 真实视觉大模型诊断</span>
+            <h3 id="h3DiagTitle">等待加载 VLM 诊断结果...</h3>
+          </div>
+          <span class="chip chip-warn" id="h3DiagScore">-- / 100</span>
+        </div>
+        <p id="h3DiagSummary" class="diagnosis-summary">加载实测资产后显示真实关键帧生物力学评分、异常关节角度与纠正建议。</p>
+        <div id="h3DiagAngles" class="h3-angles-row"></div>
+        <div id="h3DiagCallouts" class="diag-cards-grid"></div>
+        <div class="h3-prompts-row hidden" id="h3PromptsRow">
+          <div class="h3-prompt-col">
+            <div class="panel-title-row">
+              <h4>Stage 2 保姿美图 Prompt</h4>
+            </div>
+            <pre id="h3RestylePrompt" class="code-box"></pre>
+          </div>
+          <div class="h3-prompt-col">
+            <div class="panel-title-row">
+              <h4>下游视频生成 Prompt</h4>
+            </div>
+            <pre id="h3VideoGenPrompt" class="code-box"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API Settings Modal -->
+  <div class="modal-backdrop hidden" id="settingsModal">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <h3>多模态大模型 API 设置（可选）</h3>
+        <button class="btn btn-sm btn-ghost" id="btnCloseSettings">✕</button>
+      </div>
+      <p class="muted modal-desc">
+        不填写 API Key 时将使用内置 <strong>本地演示引擎（Demo 分析 + Pillow 电影级光影引擎）</strong>；填入 OpenAI 兼容接口或 New API 后，可实时调用真实视觉分析与图像编辑模型。
+      </p>
+      <div class="modal-form">
+        <label class="field-label">
+          <span>Base URL</span>
+          <input type="text" id="cfgBaseUrl" placeholder="https://api.openai.com/v1" />
+        </label>
+        <label class="field-label">
+          <span>API Key（仅保存在当前浏览器 localStorage）</span>
+          <input type="password" id="cfgApiKey" placeholder="sk-..." />
+        </label>
+        <div class="modal-row">
+          <label class="field-label">
+            <span>视觉分析模型 (Vision Model)</span>
+            <input type="text" id="cfgVisionModel" placeholder="gpt-4o" />
+          </label>
+          <label class="field-label">
+            <span>保姿重绘模型 (Image Edit Model)</span>
+            <input type="text" id="cfgImageModel" placeholder="gpt-image-1" />
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-ghost" id="btnClearSettings">恢复本地演示模式</button>
+        <button class="btn btn-cyan" id="btnSaveSettings">保存配置</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden" id="toastBox"></div>
+
+  <script src="/static/app.js?v=v5dir1"></script>
+</body>
+</html>
